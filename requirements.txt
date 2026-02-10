@@ -1,0 +1,11 @@
+fastapi==0.109.0        # Web framework for the API
+uvicorn==0.27.0         # Server to run FastAPI
+redis==5.0.1            # For Caching and Queues [cite: 322]
+openai==1.10.0          # LLM Provider 1
+anthropic==0.18.1       # LLM Provider 2
+python-dotenv==1.0.1    # To read .env files
+pydantic==2.6.0         # Data validation
+celery==5.3.6
+tenacity==8.2.3         # For Retry Logic (Resilience) [cite: 288]
+numpy==1.26.3           # For calculating vector similarity (Semantic Cache)
+requests
