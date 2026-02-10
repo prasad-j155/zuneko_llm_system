@@ -2,7 +2,7 @@
 
 This repository contains a production-grade, distributed LLM processing pipeline designed to handle high-volume traffic (100,000+ daily requests) with advanced requirements for cost optimization, observability, and scalability.
 
-## 🏗 Architecture Overview
+##  Architecture Overview
 
 The system is built around the **Intelligent Request Router** pattern and uses asynchronous background workers to handle traffic spikes.
 
@@ -16,7 +16,7 @@ The system is built around the **Intelligent Request Router** pattern and uses a
 * **Worker Pool (Celery + Redis):** Handles high-throughput scaling using a producer-consumer queue pattern.
 * **Observability Engine:** Generates structured JSON traces tracking latency, model selection, and USD cost per request.
 
-## 🔑 Setting up LLM Providers (API Tokens)
+##  Setting up LLM Providers (API Tokens)
 
 The system supports **OpenAI**, **Anthropic**, and **Groq** (using open-source models like Llama 3).
 
@@ -28,17 +28,19 @@ By default, the router is configured to use **Groq** for all requests to allow f
 ```ini
 # Required for default testing
 GROQ_API_KEY=gsk_your_groq_api_key_here
+```
 
-# Optional: Uncomment and add keys to enable Enterprise providers
-# OPENAI_API_KEY=sk-proj-your_openai_key_here
-# ANTHROPIC_API_KEY=sk-ant-your_anthropic_key_here
+
+### Optional: Uncomment and add keys to enable Enterprise providers
+#### OPENAI_API_KEY=sk-proj-your_openai_key_here
+#### ANTHROPIC_API_KEY=sk-ant-your_anthropic_key_here
 
 
 
 
 Note: To switch from Groq to OpenAI/Anthropic, update the self.routes dictionary inside src/router/intelligent_router.py.
 
-🚀 How to Run the System
+## How to Run the System
 You can run this system either using Docker (recommended for reviewers) or manually on your local machine.
 
 Option A: Docker Compose (Recommended)
@@ -48,14 +50,17 @@ Ensure Docker Desktop is running.
 
 Open your terminal in the project root and run:
 
-Bash
+```
 docker-compose up --build
+```
 Wait until you see Application startup complete in the terminal logs.
 
 To stop the system and free up ports, press Ctrl+C and then run:
 
-Bash
+```
 docker-compose down
+
+```
 Option B: Manual Setup (Local Python Environment)
 If you prefer to run the components separately for debugging:
 
@@ -63,32 +68,42 @@ Prerequisite: You must have Redis installed and running locally on port 6379 (e.
 
 Terminal 1: Start the API Gateway
 
-Bash
-# Ensure your virtual environment is activated
+
+## Ensure your virtual environment is activated
+
+```
 uvicorn src.main:app --reload
+```
 Terminal 2: Start the Background Worker
 
-Bash
-# Ensure your virtual environment is activated
+
+## Ensure your virtual environment is activated
+```
 celery -A src.queue.worker.celery_app worker --loglevel=info
+```
 🧪 Testing the Endpoints
 1. Test the Synchronous Flow (Instant) Open a new terminal and send a request directly to the router:
 
-Bash
+```
 curl -X POST "http://localhost:8000/v1/chat/completions" \
      -H "Content-Type: application/json" \
      -d '{"messages": [{"role": "user", "content": "What is 2+2?"}], "model": "auto"}'
+
+```
 2. Test the Asynchronous Flow (Scalable Queue) Submit a job to the Celery worker pool:
 
-Bash
+```
 curl -X POST "http://localhost:8000/v1/chat/async" \
      -H "Content-Type: application/json" \
      -d '{"messages": [{"role": "user", "content": "Write a python script for a web scraper."}]}'
 The API will return a task_id. You can check the status of the background worker using:
+```
 
-Bash
+```
 curl "http://localhost:8000/v1/task/YOUR_TASK_ID"
-📊 Observability & Cost Tracking
+
+```
+## Observability & Cost Tracking
 Every request generates a structured trace log. After running a few test requests, inspect the outputs/trace.jsonl file to view detailed metrics including:
 
 Route taken (e.g., Simple -> Llama 3)
